@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Órgano de Luces LED Audiorrítmico — Bryan López</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f8f5f0;
+      --white: #ffffff;
+      --ink: #1a1612;
+      --ink-light: #4a4540;
+      --ink-muted: #8a8480;
+      --red: #c0392b;
+      --green: #27ae60;
+      --blue: #2980b9;
+      --border: #e2ddd8;
+      --accent-line: #c0392b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    .nav-logo {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--red); }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--ink-light);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--ink); }
+
+    /* ── HERO ──────────────────────────────────── */
+    .hero {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 7rem 2rem 5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--red), var(--green), var(--blue));
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      max-width: 780px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--ink-light);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      font-weight: 300;
+    }
+
+    .hero-meta {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta-item {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-meta-item strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--ink);
+      font-weight: 500;
+      margin-bottom: 0.1rem;
+    }
+
+    /* ── LED INDICATORS ─────────────────────────── */
+    .led-row {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 2.5rem 0 0;
+    }
+
+    .led-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      opacity: 0.25;
+      animation: pulse-led 2.4s ease-in-out infinite;
+    }
+
+    .led-dot.red  { background: var(--red);   animation-delay: 0s; }
+    .led-dot.green{ background: var(--green);  animation-delay: 0.8s; }
+    .led-dot.blue { background: var(--blue);   animation-delay: 1.6s; }
+
+    @keyframes pulse-led {
+      0%, 100% { opacity: 0.2; transform: scale(1); }
+      50%       { opacity: 1;   transform: scale(1.25); box-shadow: 0 0 12px currentColor; }
+    }
+
+    /* ── SECTION LAYOUT ─────────────────────────── */
+    section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    section + section { border-top: 1px solid var(--border); }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 2rem;
+    }
+
+    p { color: var(--ink-light); margin-bottom: 1rem; font-weight: 300; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── INTRO GRID ─────────────────────────────── */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 700px) { .intro-grid { grid-template-columns: 1fr; gap: 2rem; } }
+
+    /* ── OBJECTIVES ─────────────────────────────── */
+    .obj-general {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 2rem 2.5rem;
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+
+    .obj-general p { color: rgba(248,245,240,0.75); }
+    .obj-general .label { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(248,245,240,0.45); margin-bottom: 0.5rem; }
+    .obj-general strong { font-family: 'Libre Baskerville', serif; font-size: 1.05rem; display: block; margin-bottom: 0.5rem; color: var(--cream); }
+
+    .obj-list {
+      list-style: none;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .obj-list li {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ink);
+      font-size: 0.9rem;
+      color: var(--ink-light);
+      font-weight: 300;
+    }
+
+    .obj-num {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      min-width: 20px;
+    }
+
+    /* ── THEORY GRID ────────────────────────────── */
+    .theory-intro { max-width: 640px; margin-bottom: 3rem; }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .theory-card {
+      background: var(--white);
+      padding: 1.75rem;
+      transition: background 0.18s;
+    }
+
+    .theory-card:hover { background: #fdfcfb; }
+
+    .theory-card-num {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .theory-card h3 {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.6rem;
+      line-height: 1.3;
+    }
+
+    .theory-card p { font-size: 0.85rem; margin: 0; }
+
+    /* ── CIRCUIT ────────────────────────────────── */
+    .circuit-section { background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5rem 2rem; }
+    .circuit-inner { max-width: 1100px; margin: 0 auto; }
+
+    .circuit-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    @media (max-width: 800px) { .circuit-layout { grid-template-columns: 1fr; } }
+
+    .circuit-img-wrapper {
+      position: relative;
+      border: 1px solid var(--border);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .circuit-img-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: contrast(1.02);
+    }
+
+    .circuit-img-caption {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border);
+      font-style: italic;
+    }
+
+    /* ── CHANNEL CARDS ──────────────────────────── */
+    .channels {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .ch-card {
+      display: grid;
+      grid-template-columns: 4px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+      padding: 1.25rem;
+      background: var(--cream);
+      border: 1px solid var(--border);
+    }
+
+    .ch-bar { height: 100%; border-radius: 2px; }
+    .ch-bar.red   { background: var(--red); }
+    .ch-bar.green { background: var(--green); }
+    .ch-bar.blue  { background: var(--blue); }
+
+    .ch-name {
+      font-family: 'Libre Baskerville', serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .ch-freq { font-size: 0.75rem; color: var(--ink-muted); font-weight: 500; margin-bottom: 0.4rem; }
+    .ch-desc { font-size: 0.82rem; color: var(--ink-light); font-weight: 300; margin: 0; }
+
+    /* ── MATERIALS ──────────────────────────────── */
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .mat-group {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+    }
+
+    .mat-group-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .mat-list { list-style: none; }
+
+    .mat-list li {
+      font-size: 0.85rem;
+      color: var(--ink-light);
+      font-weight: 300;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .mat-list li:last-child { border-bottom: none; }
+
+    .mat-qty {
+      font-family: 'Libre Baskerville', serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--ink);
+      min-width: 22px;
+    }
+
+    /* ── CONCLUSIONS ────────────────────────────── */
+    .conclusions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 650px) { .conclusions-grid { grid-template-columns: 1fr; } }
+
+    .conc-item {
+      background: var(--white);
+      padding: 1.75rem;
+    }
+
+    .conc-item p { font-size: 0.88rem; margin: 0; }
+
+    .conc-num {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── RECOMMENDATIONS ────────────────────────── */
+    .rec-list { list-style: none; display: grid; gap: 1rem; }
+
+    .rec-item {
+      display: flex;
+      gap: 1.25rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+    }
+
+    .rec-icon {
+      font-size: 1.1rem;
+      min-width: 28px;
+      margin-top: 0.1rem;
+    }
+
+    .rec-item p { font-size: 0.88rem; margin: 0; }
+
+    /* ── BIBLIOGRAPHY ───────────────────────────── */
+    .bib-columns {
+      column-count: 2;
+      column-gap: 3rem;
+    }
+
+    @media (max-width: 700px) { .bib-columns { column-count: 1; } }
+
+    .bib-entry {
+      font-size: 0.82rem;
+      color: var(--ink-light);
+      font-weight: 300;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      break-inside: avoid;
+    }
+
+    .bib-entry:last-child { border-bottom: none; }
+
+    /* ── FOOTER ─────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: rgba(248,245,240,0.5);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    .footer-inner { max-width: 1100px; margin: 0 auto; }
+
+    footer h4 {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 0.3rem;
+    }
+
+    footer p { font-size: 0.8rem; color: rgba(248,245,240,0.45); margin-bottom: 0; }
+
+    .footer-stripe {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-top: 2rem;
+    }
+
+    .footer-stripe span {
+      height: 3px;
+      width: 40px;
+    }
+
+    .footer-stripe .r { background: var(--red); }
+    .footer-stripe .g { background: var(--green); }
+    .footer-stripe .b { background: var(--blue); }
+
+    /* ── ANIMATIONS ─────────────────────────────── */
+    .fade-in { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .fade-in.visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">LED<span>Órgano</span></a>
+    <nav>
+      <ul>
+        <li><a href="#intro">Proyecto</a></li>
+        <li><a href="#teoria">Teoría</a></li>
+        <li><a href="#circuito">Circuito</a></li>
+        <li><a href="#materiales">Materiales</a></li>
+        <li><a href="#conclusiones">Conclusiones</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-eyebrow">Electrónica Analógica — Universidad Mariano Gálvez de Guatemala</div>
+  <h1>Órgano de Luces LED<br/>Audiorrítmico</h1>
+  <p class="hero-sub">Diseño e implementación de un sistema de filtros activos basado en el amplificador operacional LM324N para la visualización sincronizada del espectro de audio.</p>
+
+  <div class="hero-meta">
+    <div class="hero-meta-item"><strong>Bryan Israel López Estrada</strong>Alumno</div>
+    <div class="hero-meta-item"><strong>6990-24-525</strong>No. Carnet</div>
+    <div class="hero-meta-item"><strong>9 de mayo, 2026</strong>Fecha de entrega</div>
+    <div class="hero-meta-item"><strong>Plan Fin de Semana</strong>Modalidad</div>
+  </div>
+
+  <div class="led-row">
+    <div class="led-dot red"></div>
+    <div class="led-dot green"></div>
+    <div class="led-dot blue"></div>
+  </div>
+</div>
+
+<!-- ── INTRODUCCIÓN + OBJETIVOS ── -->
+<section id="intro">
+  <div class="intro-grid fade-in">
+    <div>
+      <div class="section-label">Introducción</div>
+      <h2 class="section-title">Un prototipo que traduce el sonido en luz</h2>
+      <p>El presente proyecto consiste en el diseño y construcción de un órgano de luces LED audiorrítmico basado en el amplificador operacional LM324N. El sistema utiliza una fuente de alimentación simétrica de ±9V y recibe la señal de audio directamente mediante un conector Jack de 3.5 mm.</p>
+      <p>El prototipo integra filtros activos de segundo orden para segregar el espectro de audio en tres bandas de frecuencia, activando LEDs de diferentes colores de forma sincronizada con la música reproducida.</p>
+      <p>El abordaje integra fases de simulación técnica y validación física con componentes de valores comerciales, culminando en un prototipo funcional capaz de segregar y visualizar los rangos de bajos, medios y agudos de manera sincronizada.</p>
+    </div>
+
+    <div>
+      <div class="section-label">Objetivos</div>
+
+      <div class="obj-general">
+        <div class="label">Objetivo General</div>
+        <strong>Diseñar e implementar un prototipo funcional de un órgano rítmico analógico.</strong>
+        <p>Mediante la aplicación de topologías de filtrado activo para la segregación y visualización de frecuencias de audio.</p>
+      </div>
+
+      <ul class="obj-list">
+        <li><span class="obj-num">01</span><span>Implementar redes de filtros activos de segundo orden utilizando el integrado LM324N para asegurar una separación precisa entre los canales de bajos, medios y agudos.</span></li>
+        <li><span class="obj-num">02</span><span>Configurar una arquitectura de fuente de alimentación dual simétrica de ±9V para optimizar el rango dinámico del sistema y evitar el recorte de la señal de entrada.</span></li>
+        <li><span class="obj-num">03</span><span>Validar el funcionamiento del hardware en protoboard empleando componentes de valores comerciales aproximados, analizando la respuesta real frente a los modelos teóricos.</span></li>
+        <li><span class="obj-num">04</span><span>Calibrar las resistencias limitadoras de corriente para obtener una intensidad lumínica uniforme en los LEDs, compensando las variaciones de voltaje de umbral según cada color.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── PARTE TEÓRICA ── -->
+<section id="teoria">
+  <div class="fade-in">
+    <div class="section-label">Parte Teórica</div>
+    <h2 class="section-title">Marco teórico del sistema</h2>
+    <div class="theory-intro">
+      <p>El diseño del órgano de luces se fundamenta en veinte pilares teóricos que abarcan desde la electrónica analógica básica hasta la fisiología de la percepción visual, todos orientados a lograr una traducción fiel del espectro sonoro en estímulos lumínicos.</p>
+    </div>
+
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="theory-card-num">01</div>
+        <h3>Fundamentos de la Electrónica Analógica en Audio</h3>
+        <p>El procesamiento analógico se basa en la manipulación precisa de variaciones de voltaje que representan eléctricamente las ondas de presión sonora.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">02</div>
+        <h3>El Amplificador Operacional LM324N</h3>
+        <p>Núcleo de procesamiento con cuatro operacionales en un solo encapsulado DIP de bajo costo, con compensación de frecuencia interna para evitar oscilaciones parásitas.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">03</div>
+        <h3>Arquitectura de Fuente Simétrica ±9V</h3>
+        <p>Dos baterías de 9V en serie proveen +9V y -9V, garantizando que el LM324N trabaje en su región lineal durante toda la excursión de la onda de audio.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">04</div>
+        <h3>Tierra Virtual y Aislamiento de Señal</h3>
+        <p>El punto de unión entre baterías actúa como nodo de retorno común, permitiendo que las señales alternas oscilen libremente alrededor de este nivel central.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">05</div>
+        <h3>Inyección Directa de Señal vía Jack 3.5 mm</h3>
+        <p>La conexión directa mediante cable auxiliar elimina la susceptibilidad a ruidos de fondo, ecos acústicos y zumbidos electromagnéticos ambientales.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">06</div>
+        <h3>Acoplamiento Capacitivo y Bloqueo DC</h3>
+        <p>Capacitores cerámicos de 100 nF bloquean la componente de corriente directa, permitiendo exclusivamente el paso de las variaciones de voltaje de audio.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">07</div>
+        <h3>Alta Impedancia de Entrada</h3>
+        <p>Los terminales de entrada del LM324N ofrecen impedancias en el orden de megaohmios, evitando el fenómeno de carga sobre el dispositivo reproductor.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">08</div>
+        <h3>Teoría Comparativa: Filtros Activos vs Pasivos</h3>
+        <p>Los filtros activos eliminan la necesidad de inductores voluminosos y compensan pérdidas por inserción, manteniendo la ganancia del canal en niveles óptimos.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">09</div>
+        <h3>Filtros de Segundo Orden y Pendiente 40 dB/dec</h3>
+        <p>La pendiente de 40 dB por década proporciona un rechazo agresivo que impide que frecuencias vocales activen accidentalmente el canal de bajos.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">10</div>
+        <h3>Topologías Sallen-Key y Múltiple Retroalimentación</h3>
+        <p>Sallen-Key para pasa-bajas y pasa-altas; Múltiple Retroalimentación (MFB) para el canal de medios con un factor Q más preciso.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">11</div>
+        <h3>Canal Pasa-Bajas para Frecuencias Graves</h3>
+        <p>Calibrado por debajo de ~150 Hz, captura el golpe del bombo y las pulsaciones de bajo eléctrico, activando el LED rojo con destellos sólidos y contundentes.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">12</div>
+        <h3>Filtro Pasa-Banda para la Esfera Melódica</h3>
+        <p>Ventana entre 300 Hz y 3 kHz donde reside la voz humana, guitarras y teclados, visualizada mediante el LED verde de forma fluida.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">13</div>
+        <h3>Filtrado Pasa-Altas para Agudos</h3>
+        <p>Capta transitorios por encima de 3.5–5 kHz como platillos y efectos de sintetizadores, requiriendo la máxima velocidad de procesamiento.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">14</div>
+        <h3>Velocidad de Respuesta (Slew Rate)</h3>
+        <p>El Slew Rate del LM324N garantiza que el semiconductor cargue y descargue las redes de filtros instantáneamente sin latencia visual perceptible.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">15</div>
+        <h3>Adaptación a Valores Comerciales (Serie E24)</h3>
+        <p>Resistencias con tolerancias del 5% alteran la frecuencia de corte de forma ínfima y acústicamente imperceptible, validando la viabilidad del diseño.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">16</div>
+        <h3>Excitación Optoelectrónica Directa</h3>
+        <p>El LM324N suministra entre 20–30 mA por salida, suficiente para excitar LEDs ultrabrillantes sin etapas adicionales de potencia con transistores.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">17</div>
+        <h3>Voltajes de Umbral por Color de LED</h3>
+        <p>LED rojo: ~1.8–2.0 V; LED verde y azul: ~3.2–3.4 V. Esta discrepancia determina los distintos niveles de amplitud de salida requeridos por cada canal.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">18</div>
+        <h3>Calibración de Resistencias Limitadoras</h3>
+        <p>Aplicando la Ley de Ohm, las resistencias en serie garantizan que los destellos rojos, verdes y azules exhiban una intensidad lumínica percibida como idéntica.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">19</div>
+        <h3>Desacoplo Energético y Estabilización</h3>
+        <p>Capacitores cerámicos de 100 nF en paralelo con la alimentación absorben transitorios de corriente y mantienen la precisión de los filtros bajo cualquier carga.</p>
+      </div>
+      <div class="theory-card">
+        <div class="theory-card-num">20</div>
+        <h3>Persistencia de la Visión y Conclusión Física</h3>
+        <p>El diseño de las constantes de tiempo de descarga asegura que los LEDs se apaguen con la rapidez justa para percibir cada impulso sonoro como un golpe luminoso nítido.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CIRCUITO ── -->
+<div class="circuit-section" id="circuito">
+  <div class="circuit-inner">
+    <div class="fade-in">
+      <div class="section-label">Parte Práctica</div>
+      <h2 class="section-title" style="margin-bottom:2.5rem">Circuito implementado</h2>
+    </div>
+
+    <div class="circuit-layout fade-in">
+      <div class="circuit-img-wrapper">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 530'%3E%3Crect width='800' height='530' fill='%23f8f5f0'/%3E%3Ctext x='400' y='265' font-family='serif' font-size='14' fill='%238a8480' text-anchor='middle'%3EEsquema del circuito%3C/text%3E%3C/svg%3E"
+             alt="Esquema del circuito LM324N — Órgano de luces LED"
+             id="circuitImg"
+             style="display:none;" />
+        <!-- Fallback SVG circuit schematic -->
+        <img src="Circuito.png" alt="Circuito LM324N — Órgano de luces LED" style="width:100%;height:auto;display:block;" />
+        <div class="circuit-img-caption">Fig. 1 — Esquema topológico del órgano de luces LED audiorrítmico con tres canales de frecuencia implementados mediante el IC LM324N.</div>
+      </div>
+
+      <div class="channels">
+        <div class="section-label">Canales de frecuencia</div>
+
+        <div class="ch-card">
+          <div class="ch-bar blue"></div>
+          <div>
+            <div class="ch-name">LED Azul — Agudos</div>
+            <div class="ch-freq">Filtro pasa-altas · f &gt; 3.5 kHz</div>
+            <p class="ch-desc">Implementado con U1:A y los capacitores C1 (15 nF) y C2 (20 nF). Captura platillos, chasquidos y efectos de sintetizadores. Resistencia limitadora R6 = 4.1 kΩ. Voltaje umbral LED azul: ~3.2 V.</p>
+          </div>
+        </div>
+
+        <div class="ch-card">
+          <div class="ch-bar green"></div>
+          <div>
+            <div class="ch-name">LED Verde — Medios</div>
+            <div class="ch-freq">Filtro pasa-banda · 300 Hz – 3 kHz</div>
+            <p class="ch-desc">Implementado con U1:B, C3 (10 nF) y C4 (105 nF) en topología de múltiple retroalimentación. Captura voz humana, guitarras y teclados. Resistencia limitadora R15 = 100 Ω.</p>
+          </div>
+        </div>
+
+        <div class="ch-card">
+          <div class="ch-bar red"></div>
+          <div>
+            <div class="ch-name">LED Rojo — Graves</div>
+            <div class="ch-freq">Filtro pasa-bajas · f &lt; 150 Hz</div>
+            <p class="ch-desc">Implementado con U1:C, C5 y C6 (100 nF cada uno). Captura bombo y líneas de bajo eléctrico con destellos sólidos. Resistencia limitadora R16 = 287 Ω. Voltaje umbral: ~1.8 V.</p>
+          </div>
+        </div>
+
+        <div style="background:var(--white);border:1px solid var(--border);padding:1.25rem;margin-top:0.5rem;">
+          <div class="section-label" style="margin-bottom:0.5rem">Descripción del montaje</div>
+          <p style="font-size:0.85rem;margin:0">El montaje se estructuró en tres etapas en protoboard MB-102: (1) fuente de alimentación simétrica ±9V con dos baterías de zinc-carbón en serie, (2) inyección monoaural de señal via Jack 3.5 mm y (3) procesamiento paralelo en tres vías de filtrado activo. Las salidas del LM324N excitan directamente los LEDs ultrabrillantes de 5 mm a través de las resistencias limitadoras calculadas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MATERIALES ── -->
+<section id="materiales">
+  <div class="fade-in">
+    <div class="section-label">Parte Práctica</div>
+    <h2 class="section-title">Listado de materiales y componentes</h2>
+
+    <div class="materials-grid">
+      <div class="mat-group">
+        <div class="mat-group-title">Circuito Integrado</div>
+        <ul class="mat-list">
+          <li><span class="mat-qty">1×</span>Amplificador Operacional Cuádruple LM324N (DIP-14)</li>
+        </ul>
+      </div>
+
+      <div class="mat-group">
+        <div class="mat-group-title">Optoelectrónica</div>
+        <ul class="mat-list">
+          <li><span class="mat-qty">1×</span>LED Rojo 5mm ultrabrillante (2–2.2V, 20mA)</li>
+          <li><span class="mat-qty">1×</span>LED Verde 5mm ultrabrillante (3.2–3.4V, 20mA)</li>
+          <li><span class="mat-qty">1×</span>LED Azul 5mm ultrabrillante (3.2–3.4V, 20mA)</li>
+        </ul>
+      </div>
+
+      <div class="mat-group">
+        <div class="mat-group-title">Resistencias 1/4W</div>
+        <ul class="mat-list">
+          <li><span class="mat-qty">1×</span>100 Ω</li>
+          <li><span class="mat-qty">2×</span>330 Ω</li>
+          <li><span class="mat-qty">1×</span>3.9 kΩ</li>
+          <li><span class="mat-qty">1×</span>4.7 kΩ</li>
+          <li><span class="mat-qty">1×</span>6.2 kΩ</li>
+          <li><span class="mat-qty">1×</span>7.5 kΩ</li>
+          <li><span class="mat-qty">2×</span>15 kΩ</li>
+          <li><span class="mat-qty">1×</span>39 kΩ</li>
+          <li><span class="mat-qty">1×</span>47 kΩ</li>
+          <li><span class="mat-qty">1×</span>62 kΩ</li>
+          <li><span class="mat-qty">1×</span>82 kΩ</li>
+          <li><span class="mat-qty">2×</span>100 kΩ</li>
+        </ul>
+      </div>
+
+      <div class="mat-group">
+        <div class="mat-group-title">Capacitores Cerámicos 50V</div>
+        <ul class="mat-list">
+          <li><span class="mat-qty">1×</span>10 nF (código 103)</li>
+          <li><span class="mat-qty">1×</span>15 nF (código 153)</li>
+          <li><span class="mat-qty">1×</span>22 nF (código 223)</li>
+          <li><span class="mat-qty">5×</span>100 nF (código 104)</li>
+        </ul>
+      </div>
+
+      <div class="mat-group">
+        <div class="mat-group-title">Alimentación</div>
+        <ul class="mat-list">
+          <li><span class="mat-qty">2×</span>Batería 9V Zinc-Carbón</li>
+          <li><span class="mat-qty">2×</span>Conector (broche) para batería de 9V</li>
+        </ul>
+      </div>
+
+      <div class="mat-group">
+        <div class="mat-group-title">Plataforma y Conectividad</div>
+        <ul class="mat-list">
+          <li><span class="mat-qty">1×</span>Protoboard 830 puntos (MB-102)</li>
+          <li><span class="mat-qty">1×</span>Jack estéreo hembra 3.5 mm</li>
+          <li><span class="mat-qty">1×</span>Cable auxiliar 3.5 mm macho-macho</li>
+          <li><span class="mat-qty">1×</span>Kit 40 jumpers macho-macho 10 cm</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONCLUSIONES ── -->
+<section id="conclusiones">
+  <div class="fade-in">
+    <div class="section-label">Conclusiones</div>
+    <h2 class="section-title">Resultados y conclusiones del proyecto</h2>
+
+    <div class="conclusions-grid">
+      <div class="conc-item">
+        <div class="conc-num">01</div>
+        <p>El uso de una fuente simétrica de ±9V mediante dos baterías en serie es fundamental para preservar la integridad de la señal de audio, eliminando el fenómeno de recorte (clipping) que ocurre en diseños de fuente sencilla.</p>
+      </div>
+      <div class="conc-item">
+        <div class="conc-num">02</div>
+        <p>Los filtros activos de segundo orden con el LM324N demostraron una selectividad superior, permitiendo que cada canal cromático responda de manera independiente y sin solapamientos perceptibles entre bandas de frecuencia.</p>
+      </div>
+      <div class="conc-item">
+        <div class="conc-num">03</div>
+        <p>La inyección directa de señal via Jack 3.5 mm ofrece una relación señal-ruido significativamente más alta que los micrófonos ambientales, garantizando una respuesta visual puramente rítmica y libre de interferencias.</p>
+      </div>
+      <div class="conc-item">
+        <div class="conc-num">04</div>
+        <p>El LM324N posee capacidad de hasta 20 mA por salida para excitar directamente LEDs ultrabrillantes, simplificando la arquitectura del hardware al prescindir de etapas de potencia con transistores adicionales.</p>
+      </div>
+      <div class="conc-item">
+        <div class="conc-num">05</div>
+        <p>La adaptación de cálculos teóricos a valores resistivos comerciales (serie E24) no afectó críticamente la frecuencia de corte de los filtros, confirmando que el diseño es robusto y tolerante a las variaciones estándar.</p>
+      </div>
+      <div class="conc-item" style="background:var(--ink);color:var(--cream)">
+        <div class="conc-num" style="color:rgba(255,255,255,0.2)">✓</div>
+        <p style="color:rgba(248,245,240,0.8)">El prototipo demostró ser funcional, económicamente viable y construible con componentes comerciales estándar, validando la topología de filtros activos con amplificadores operacionales para aplicaciones de visualización de audio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RECOMENDACIONES ── -->
+<section>
+  <div class="fade-in">
+    <div class="section-label">Recomendaciones</div>
+    <h2 class="section-title">Mejoras para futuras iteraciones</h2>
+
+    <ul class="rec-list">
+      <li class="rec-item">
+        <div class="rec-icon">⚙</div>
+        <p>Incorporar potenciómetros de precisión de 10 kΩ en la etapa de entrada para actuar como control de ganancia, permitiendo calibrar la sensibilidad del sistema ante diferentes dispositivos reproductores.</p>
+      </li>
+      <li class="rec-item">
+        <div class="rec-icon">⏚</div>
+        <p>Mantener un plano de tierra sólido y centralizado en el nodo de unión de las baterías para minimizar los bucles de masa y prevenir ruidos electromagnéticos que podrían provocar parpadeos erráticos en los LEDs.</p>
+      </li>
+      <li class="rec-item">
+        <div class="rec-icon">◉</div>
+        <p>Colocar capacitores de desacoplo cerámicos de 100 nF (código 104) lo más cerca posible de los pines de alimentación del LM324N para absorber transitorios de corriente y estabilizar los filtros activos.</p>
+      </li>
+      <li class="rec-item">
+        <div class="rec-icon">◈</div>
+        <p>Verificar la polaridad de cada LED según su color, considerando que el LED azul presenta un voltaje de umbral superior y requiere revisión cuidadosa de su resistencia limitadora para igualar el brillo percibido.</p>
+      </li>
+      <li class="rec-item">
+        <div class="rec-icon">≋</div>
+        <p>Realizar pruebas de barrido de frecuencia con generadores de tonos digitales para certificar que las frecuencias de corte físicas coinciden con el diseño matemático antes de proceder al diseño de la PCB final.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── BIBLIOGRAFÍA ── -->
+<section>
+  <div class="fade-in">
+    <div class="section-label">Bibliografía</div>
+    <h2 class="section-title">Referencias en formato APA</h2>
+
+    <div class="bib-columns">
+      <div class="bib-entry">Alexander, C., &amp; Sadiku, M. (2022). <em>Fundamentals of Electric Circuits</em>. McGraw-Hill.</div>
+      <div class="bib-entry">Baker, R. J. (2020). <em>CMOS: Circuit Design, Layout, and Simulation</em>. Wiley-IEEE Press.</div>
+      <div class="bib-entry">Boylestad, R., &amp; Nashelsky, L. (2018). <em>Electrónica: Teoría de Circuitos y Dispositivos Electrónicos</em>. Pearson.</div>
+      <div class="bib-entry">Carter, B., &amp; Brown, G. (2022). <em>Handbook of Operational Amplifier Applications</em>. TI Reports.</div>
+      <div class="bib-entry">Cordell, B. (2019). <em>Designing Audio Power Amplifiers</em>. McGraw-Hill.</div>
+      <div class="bib-entry">Coughlin, R. F., &amp; Driscoll, F. F. (2018). <em>Amplificadores Operacionales y Circuitos Integrados Lineales</em>. Prentice Hall.</div>
+      <div class="bib-entry">Dorf, R. C., &amp; Svoboda, J. A. (2018). <em>Introduction to Electric Circuits</em>. Wiley.</div>
+      <div class="bib-entry">Floyd, T. L. (2021). <em>Dispositivos Electrónicos</em>. Pearson Education.</div>
+      <div class="bib-entry">Franco, S. (2021). <em>Design with Operational Amplifiers and Analog Integrated Circuits</em>. McGraw-Hill.</div>
+      <div class="bib-entry">Gray, P. R., &amp; Meyer, R. G. (2019). <em>Analysis and Design of Analog Integrated Circuits</em>. Wiley.</div>
+      <div class="bib-entry">Hambley, A. R. (2018). <em>Electronics</em>. Pearson.</div>
+      <div class="bib-entry">Horowitz, P., &amp; Hill, W. (2020). <em>The Art of Electronics</em>. Cambridge University Press.</div>
+      <div class="bib-entry">Huijsing, J. (2021). <em>Operational Amplifiers: Theory and Design</em>. Springer.</div>
+      <div class="bib-entry">Jung, W. G. (2019). <em>Op Amp Applications Handbook</em>. Analog Devices.</div>
+      <div class="bib-entry">Malvino, A., &amp; Bates, D. (2021). <em>Principios de Electrónica</em>. McGraw-Hill.</div>
+      <div class="bib-entry">Mancini, R. (2020). <em>Op Amps for Everyone</em>. Newnes (Texas Instruments).</div>
+      <div class="bib-entry">Rashid, M. H. (2019). <em>Circuitos Microelectrónicos: Análisis y Diseño</em>. Cengage Learning.</div>
+      <div class="bib-entry">Sedra, A. S., &amp; Smith, K. C. (2019). <em>Microelectronic Circuits</em>. Oxford University Press.</div>
+      <div class="bib-entry">Texas Instruments. (2022). <em>LM324 Quad Operational Amplifiers Datasheet</em>.</div>
+      <div class="bib-entry">Williams, A. B. (2021). <em>Analog Filter Design Handbook</em>. McGraw-Hill.</div>
+      <div class="bib-entry">Zumbahlen, H. (2022). <em>Linear Circuit Design Handbook</em>. Analog Devices Inc.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <h4>Órgano de Luces LED Audiorrítmico</h4>
+    <p>Bryan Israel López Estrada · Carnet 6990-24-525</p>
+    <p style="margin-top:0.25rem">Electrónica Analógica · Universidad Mariano Gálvez de Guatemala · Facultad de Ingeniería en Sistemas de Información</p>
+    <div class="footer-stripe">
+      <span class="r"></span><span class="g"></span><span class="b"></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Fade-in on scroll
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) {
+        el.target.classList.add('visible');
+        observer.unobserve(el.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  fadeEls.forEach(el => observer.observe(el));
+
+  // Smooth active nav highlight
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navLinks = document.querySelectorAll('nav a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--ink)' : '';
+    });
+  });
+</script>
+
+</body>
+</html>
